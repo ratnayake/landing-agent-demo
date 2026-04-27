@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Landing Page Agent — Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0b;
+    --panel: #131316;
+    --panel-2: #1a1a1f;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.15);
+    --text: #f4f4f5;
+    --text-mute: #a1a1aa;
+    --text-dim: #71717a;
+    --accent: #f59e0b;
+    --accent-soft: rgba(245, 158, 11, 0.12);
+    --success: #10b981;
+    --success-soft: rgba(16, 185, 129, 0.15);
+    --warn: #fbbf24;
+    --warn-soft: rgba(251, 191, 36, 0.15);
+    --serif: 'Instrument Serif', 'Times New Roman', serif;
+    --sans: 'Geist', -apple-system, sans-serif;
+    --mono: 'Geist Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+    height: 100vh;
+  }
+
+  body {
+    background-image:
+      radial-gradient(circle at 20% 0%, rgba(245, 158, 11, 0.08) 0%, transparent 40%),
+      radial-gradient(circle at 80% 100%, rgba(99, 102, 241, 0.06) 0%, transparent 40%);
+    background-attachment: fixed;
+  }
+
+  .stage {
+    height: 100vh;
+    width: 100vw;
+    display: flex;
+    flex-direction: column;
+    padding: 32px 48px;
+    gap: 20px;
+  }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .brand-title {
+    font-family: var(--serif);
+    font-size: 32px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .brand-title em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .brand-sub {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .scene-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+  }
+
+  .scene-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+  }
+
+  .scene-name {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 18px;
+    color: var(--text-mute);
+  }
+
+  .workspace {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 20px;
+    min-height: 0;
+  }
+
+  .chat {
+    display: flex;
+    flex-direction: column;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .chat-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel-2);
+  }
+
+  .chat-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 0 0 var(--success-soft);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 var(--success-soft); }
+    50% { box-shadow: 0 0 0 6px transparent; }
+  }
+
+  .chat-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-mute);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .msgs {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    scroll-behavior: smooth;
+  }
+
+  .msgs::-webkit-scrollbar { width: 4px; }
+  .msgs::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .msg {
+    font-size: 13.5px;
+    line-height: 1.55;
+    padding: 11px 14px;
+    border-radius: 10px;
+    max-width: 88%;
+    opacity: 0;
+    transform: translateY(6px);
+    animation: msgIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+
+  @keyframes msgIn { to { opacity: 1; transform: translateY(0); } }
+
+  .msg.user {
+    background: var(--accent);
+    color: #1a1300;
+    align-self: flex-end;
+    font-weight: 500;
+  }
+
+  .msg.agent {
+    background: var(--panel-2);
+    color: var(--text);
+    align-self: flex-start;
+    border: 1px solid var(--border);
+  }
+
+  .msg.sys {
+    align-self: center;
+    background: var(--success-soft);
+    color: var(--success);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    padding: 6px 12px;
+  }
+
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 4px 0;
+  }
+
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12.5px;
+    color: var(--text-dim);
+    font-family: var(--mono);
+  }
+
+  .step-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--text-dim);
+    flex-shrink: 0;
+  }
+
+  .step.active { color: var(--accent); }
+  .step.active .step-dot {
+    background: var(--accent);
+    animation: stepPulse 0.9s infinite;
+  }
+
+  @keyframes stepPulse { 50% { opacity: 0.3; } }
+
+  .step.done { color: var(--success); }
+  .step.done .step-dot { background: var(--success); }
+  .step.done::after {
+    content: '✓';
+    margin-left: auto;
+    color: var(--success);
+    font-family: var(--sans);
+  }
+
+  .input-bar {
+    display: flex;
+    gap: 8px;
+    padding: 14px;
+    border-top: 1px solid var(--border);
+    background: var(--panel-2);
+  }
+
+  .input-box {
+    flex: 1;
+    min-height: 38px;
+    padding: 9px 13px;
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    font-family: inherit;
+  }
+
+  .input-box .placeholder { color: var(--text-dim); }
+  .caret {
+    display: inline-block;
+    width: 1.5px;
+    height: 14px;
+    background: var(--accent);
+    margin-left: 1px;
+    animation: blink 1s infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .send-btn {
+    padding: 0 16px;
+    background: var(--accent);
+    color: #1a1300;
+    border: 0;
+    border-radius: 8px;
+    font-family: inherit;
+    font-weight: 500;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .preview {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .preview-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel-2);
+  }
+
+  .url-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+  }
+
+  .traffic {
+    display: flex;
+    gap: 6px;
+  }
+  .traffic span {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--border-strong);
+  }
+
+  .url-pill {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-mute);
+    background: var(--bg);
+    padding: 4px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+
+  .env-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: var(--warn-soft);
+    color: var(--warn);
+    border: 1px solid var(--warn-soft);
+    transition: all 0.5s;
+  }
+
+  .env-tag.live {
+    background: var(--success-soft);
+    color: var(--success);
+    border-color: var(--success-soft);
+  }
+
+  .approve-btn {
+    padding: 6px 14px;
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-left: 12px;
+  }
+
+  .approve-btn.highlight {
+    background: var(--accent);
+    color: #1a1300;
+    border-color: var(--accent);
+    transform: scale(1.05);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+
+  .canvas {
+    flex: 1;
+    background: white;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .empty-state {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #94a3b8;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 18px;
+    transition: opacity 0.4s;
+  }
+
+  .page {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.6s;
+    overflow-y: auto;
+    color: #0a0a0b;
+  }
+
+  .page.show { opacity: 1; }
+
+  .flash {
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .flash.on { animation: flashIn 0.7s ease-out; }
+  @keyframes flashIn {
+    0% { opacity: 0; }
+    30% { opacity: 0.18; }
+    100% { opacity: 0; }
+  }
+
+  .deploy-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.97);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s;
+  }
+
+  .deploy-overlay.show { opacity: 1; }
+
+  .deploy-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: var(--success);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    animation: deployPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes deployPop {
+    0% { transform: scale(0); }
+    100% { transform: scale(1); }
+  }
+
+  .deploy-text {
+    font-family: var(--serif);
+    font-size: 28px;
+    color: #0a0a0b;
+  }
+
+  .deploy-sub {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #64748b;
+  }
+
+  .cursor {
+    position: absolute;
+    width: 16px;
+    height: 20px;
+    pointer-events: none;
+    z-index: 50;
+    opacity: 0;
+    transition: all 1.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4));
+  }
+
+  .cursor.show { opacity: 1; }
+
+  /* Sample landing page */
+  .lp {
+    font-family: 'Geist', sans-serif;
+    color: #0a0a0b;
+  }
+
+  .lp-hero {
+    padding: 56px 48px 40px;
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 50%, #fbbf24 100%);
+    position: relative;
+    transition: padding 0.5s;
+  }
+
+  .lp-hero.bold { padding: 80px 48px 60px; }
+
+  .lp-eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #78350f;
+    margin-bottom: 16px;
+  }
+
+  .lp-h1 {
+    font-family: var(--serif);
+    font-size: 52px;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: #1c1917;
+    margin-bottom: 12px;
+    transition: font-size 0.5s;
+  }
+  .lp-hero.bold .lp-h1 { font-size: 72px; }
+  .lp-h1 em { font-style: italic; color: #92400e; }
+
+  .lp-sub {
+    font-size: 16px;
+    color: #44403c;
+    max-width: 480px;
+    margin-bottom: 24px;
+    line-height: 1.5;
+  }
+
+  .lp-cta-row { display: flex; gap: 12px; align-items: center; }
+  .lp-btn-1 {
+    background: #1c1917;
+    color: white;
+    padding: 12px 22px;
+    border-radius: 8px;
+    border: 0;
+    font-family: 'Geist', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .lp-btn-2 {
+    background: transparent;
+    color: #1c1917;
+    padding: 12px 22px;
+    border-radius: 8px;
+    border: 1px solid #1c1917;
+    font-family: 'Geist', sans-serif;
+    font-size: 14px;
+  }
+
+  .lp-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    padding: 24px 48px;
+    background: #fafaf9;
+    border-bottom: 1px solid #e7e5e4;
+  }
+  .lp-stat-num {
+    font-family: var(--serif);
+    font-size: 36px;
+    color: #1c1917;
+    line-height: 1;
+  }
+  .lp-stat-lbl {
+    font-size: 12px;
+    color: #78716c;
+    margin-top: 4px;
+  }
+
+  .lp-features {
+    padding: 40px 48px;
+    background: white;
+  }
+  .lp-section-title {
+    font-family: var(--serif);
+    font-size: 28px;
+    color: #1c1917;
+    margin-bottom: 24px;
+    letter-spacing: -0.01em;
+  }
+  .lp-feat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .lp-feat {
+    padding: 18px;
+    border: 1px solid #e7e5e4;
+    border-radius: 10px;
+    background: #fafaf9;
+  }
+  .lp-feat-ic {
+    width: 32px;
+    height: 32px;
+    background: #fef3c7;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #92400e;
+    font-family: var(--mono);
+    font-weight: 500;
+  }
+  .lp-feat h3 {
+    font-size: 14px;
+    margin-bottom: 4px;
+    color: #1c1917;
+    font-weight: 500;
+  }
+  .lp-feat p {
+    font-size: 13px;
+    color: #57534e;
+    line-height: 1.5;
+  }
+
+  .lp-test {
+    padding: 40px 48px;
+    background: #1c1917;
+    color: white;
+    display: none;
+  }
+  .lp-test.show { display: block; animation: slideUp 0.5s; }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .lp-test-title {
+    font-family: var(--serif);
+    font-size: 28px;
+    margin-bottom: 24px;
+    color: #fef3c7;
+  }
+  .lp-quotes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .lp-quote {
+    padding: 18px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .lp-quote-text {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 15px;
+    line-height: 1.5;
+    margin-bottom: 10px;
+  }
+  .lp-quote-name {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: #d6d3d1;
+    letter-spacing: 0.05em;
+  }
+
+  .lp-final-cta {
+    padding: 48px;
+    text-align: center;
+    background: linear-gradient(180deg, #fafaf9 0%, #fef3c7 100%);
+  }
+  .lp-final-cta h2 {
+    font-family: var(--serif);
+    font-size: 36px;
+    color: #1c1917;
+    margin-bottom: 8px;
+    letter-spacing: -0.01em;
+  }
+  .lp-final-cta p {
+    font-size: 14px;
+    color: #57534e;
+    margin-bottom: 18px;
+  }
+
+  /* Bottom controls */
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 20px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  .control-btn {
+    padding: 8px 18px;
+    background: var(--accent);
+    color: #1a1300;
+    border: 0;
+    border-radius: 8px;
+    font-family: inherit;
+    font-weight: 500;
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .control-btn:disabled {
+    background: var(--panel-2);
+    color: var(--text-dim);
+    cursor: not-allowed;
+  }
+  .control-btn.secondary {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), #fbbf24);
+    width: 0%;
+    transition: width 0.2s linear;
+  }
+
+  .timer {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-dim);
+    min-width: 50px;
+    text-align: right;
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <header class="header">
+    <div class="brand">
+      <div class="brand-title">Landing<em>·</em>Agent</div>
+      <div class="brand-sub">Concept demo · v0.1</div>
+    </div>
+    <div class="scene-meta">
+      <div class="scene-num" id="scene-num">SCENE 0 / 5</div>
+      <div class="scene-name" id="scene-name">Ready to play</div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="chat">
+      <div class="chat-header">
+        <div class="chat-dot"></div>
+        <div class="chat-title">Agent · connected</div>
+      </div>
+      <div class="msgs" id="msgs"></div>
+      <div class="input-bar">
+        <div class="input-box" id="input-box"><span id="typed"></span><span class="caret" id="caret"></span></div>
+        <button class="send-btn">Send</button>
+      </div>
+    </section>
+
+    <section class="preview">
+      <div class="preview-bar">
+        <div class="url-bar">
+          <div class="traffic"><span></span><span></span><span></span></div>
+          <div class="url-pill" id="url-pill">staging.your-domain.dev</div>
+        </div>
+        <div style="display: flex; align-items: center;">
+          <span class="env-tag" id="env-tag">staging</span>
+          <button class="approve-btn" id="approve-btn">Approve & deploy</button>
+        </div>
+      </div>
+      <div class="canvas" id="canvas">
+        <div class="empty-state" id="empty">Live preview will appear here</div>
+
+        <div class="page" id="page">
+          <div class="lp">
+            <div class="lp-hero" id="hero">
+              <div class="lp-eyebrow">For dog owners · Trusted since 2019</div>
+              <h1 class="lp-h1">Walks your dog will <em>actually</em> wait for.</h1>
+              <p class="lp-sub">Vetted local walkers, GPS-tracked routes, photo updates after every visit. Book in under a minute.</p>
+              <div class="lp-cta-row">
+                <button class="lp-btn-1">Book a walk →</button>
+                <button class="lp-btn-2">See how it works</button>
+              </div>
+            </div>
+
+            <div class="lp-stats">
+              <div><div class="lp-stat-num">12,400+</div><div class="lp-stat-lbl">Happy dogs</div></div>
+              <div><div class="lp-stat-num">4.9★</div><div class="lp-stat-lbl">Average rating</div></div>
+              <div><div class="lp-stat-num">38</div><div class="lp-stat-lbl">UK cities</div></div>
+            </div>
+
+            <div class="lp-features">
+              <h2 class="lp-section-title">Built for peace of mind</h2>
+              <div class="lp-feat-grid">
+                <div class="lp-feat"><div class="lp-feat-ic">01</div><h3>Verified walkers</h3><p>Background checks, references, and insurance.</p></div>
+                <div class="lp-feat"><div class="lp-feat-ic">02</div><h3>Live GPS tracking</h3><p>Watch the route in real time from your phone.</p></div>
+                <div class="lp-feat"><div class="lp-feat-ic">03</div><h3>Flexible booking</h3><p>One-off walks or weekly recurring schedules.</p></div>
+                <div class="lp-feat"><div class="lp-feat-ic">04</div><h3>Photo pupdates</h3><p>Three-photo report after every walk, every time.</p></div>
+              </div>
+            </div>
+
+            <div class="lp-test" id="testimonials">
+              <h2 class="lp-test-title">Loved by 12,000+ owners</h2>
+              <div class="lp-quotes">
+                <div class="lp-quote">
+                  <p class="lp-quote-text">"My golden literally waits by the door now. Best £15 I spend."</p>
+                  <div class="lp-quote-name">Sarah K. · London</div>
+                </div>
+                <div class="lp-quote">
+                  <p class="lp-quote-text">"Switched from a chain service. Night and day difference."</p>
+                  <div class="lp-quote-name">Daniel R. · Manchester</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="lp-final-cta">
+              <h2>First walk on us.</h2>
+              <p>No card required. Cancel any time.</p>
+              <button class="lp-btn-1">Get started →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flash" id="flash"></div>
+
+        <div class="deploy-overlay" id="deploy">
+          <div class="deploy-icon">✓</div>
+          <div class="deploy-text">Live in production</div>
+          <div class="deploy-sub">your-domain.com — deployed via Vercel</div>
+        </div>
+
+        <div class="cursor" id="cursor">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3 2 L3 18 L7 14 L10 21 L13 20 L10 13 L16 13 Z" fill="white" stroke="black" stroke-width="1.5"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="controls">
+    <button class="control-btn" id="play-btn">▶ Play demo</button>
+    <button class="control-btn secondary" id="reset-btn">Reset</button>
+    <div class="progress-track"><div class="progress-bar" id="progress"></div></div>
+    <div class="timer" id="timer">0:00 / 0:32</div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const msgs = $('msgs'), typed = $('typed'), envTag = $('env-tag'),
+        approve = $('approve-btn'), canvas = $('canvas'), empty = $('empty'),
+        page = $('page'), hero = $('hero'), test = $('testimonials'),
+        flash = $('flash'), deploy = $('deploy'), cursor = $('cursor'),
+        playBtn = $('play-btn'), resetBtn = $('reset-btn'),
+        progress = $('progress'), sceneNum = $('scene-num'),
+        sceneName = $('scene-name'), timer = $('timer'), urlPill = $('url-pill');
+
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+
+  function addMsg(role, text) {
+    const el = document.createElement('div');
+    el.className = 'msg ' + role;
+    el.textContent = text;
+    msgs.appendChild(el);
+    msgs.scrollTop = msgs.scrollHeight;
+    return el;
+  }
+
+  function addSteps(steps) {
+    const wrap = document.createElement('div');
+    wrap.className = 'msg agent';
+    wrap.style.padding = '10px 14px';
+    const list = document.createElement('div');
+    list.className = 'steps';
+    steps.forEach(s => {
+      const row = document.createElement('div');
+      row.className = 'step';
+      row.innerHTML = '<span class="step-dot"></span><span>' + s + '</span>';
+      list.appendChild(row);
+    });
+    wrap.appendChild(list);
+    msgs.appendChild(wrap);
+    msgs.scrollTop = msgs.scrollHeight;
+    return wrap;
+  }
+
+  async function setStep(stepsEl, idx, state, delay) {
+    const rows = stepsEl.querySelectorAll('.step');
+    if (rows[idx]) rows[idx].className = 'step ' + state;
+    if (delay) await wait(delay);
+  }
+
+  async function typeText(text, speed) {
+    speed = speed || 38;
+    typed.textContent = '';
+    for (let i = 0; i < text.length; i++) {
+      typed.textContent += text[i];
+      await wait(speed + Math.random() * 25);
+    }
+  }
+
+  async function moveCursor(targetEl) {
+    const fr = canvas.getBoundingClientRect();
+    const tr = targetEl.getBoundingClientRect();
+    const x = tr.left - fr.left + tr.width / 2 - 8;
+    const y = tr.top - fr.top + tr.height / 2 - 10;
+    cursor.style.left = x + 'px';
+    cursor.style.top = y + 'px';
+    cursor.classList.add('show');
+    await wait(1400);
+  }
+
+  function setScene(num, name) {
+    sceneNum.textContent = 'SCENE ' + num + ' / 5';
+    sceneName.textContent = name;
+  }
+
+  function reset() {
+    msgs.innerHTML = '';
+    typed.textContent = '';
+    page.classList.remove('show');
+    empty.style.opacity = '1';
+    hero.classList.remove('bold');
+    test.classList.remove('show');
+    envTag.textContent = 'staging';
+    envTag.className = 'env-tag';
+    urlPill.textContent = 'staging.your-domain.dev';
+    approve.classList.remove('highlight');
+    deploy.classList.remove('show');
+    cursor.classList.remove('show');
+    progress.style.width = '0%';
+    setScene(0, 'Ready to play');
+    timer.textContent = '0:00 / 0:32';
+  }
+
+  // Total runtime ~32 seconds
+  const TOTAL = 32000;
+  let timerInterval = null;
+  function startTimer() {
+    const start = Date.now();
+    timerInterval = setInterval(() => {
+      const elapsed = Date.now() - start;
+      const pct = Math.min(100, (elapsed / TOTAL) * 100);
+      progress.style.width = pct + '%';
+      const s = Math.floor(elapsed / 1000);
+      timer.textContent = '0:' + String(s).padStart(2, '0') + ' / 0:32';
+    }, 100);
+  }
+  function stopTimer() { if (timerInterval) clearInterval(timerInterval); }
+
+  let playing = false;
+  async function play() {
+    if (playing) return;
+    playing = true;
+    playBtn.disabled = true;
+    reset();
+    await wait(300);
+    startTimer();
+
+    // Scene 1
+    setScene(1, 'Client describes the page');
+    await wait(400);
+    addMsg('agent', "Hi — describe the landing page you want to build.");
+    await wait(900);
+    await typeText("SaaS for dog walkers with booking calendar", 38);
+    await wait(400);
+    addMsg('user', "SaaS for dog walkers with booking calendar");
+    typed.textContent = '';
+    await wait(500);
+
+    // Scene 2
+    setScene(2, 'Agent plans, researches, generates');
+    const s1 = addSteps(['Drafting brief', 'Researching competitors', 'Sourcing imagery', 'Generating page']);
+    await setStep(s1, 0, 'active', 700);
+    await setStep(s1, 0, 'done');
+    await setStep(s1, 1, 'active', 1100);
+    await setStep(s1, 1, 'done');
+    await setStep(s1, 2, 'active', 800);
+    await setStep(s1, 2, 'done');
+    await setStep(s1, 3, 'active', 800);
+
+    // Scene 3
+    setScene(3, 'Staging preview goes live');
+    flash.classList.add('on');
+    setTimeout(() => flash.classList.remove('on'), 700);
+    empty.style.opacity = '0';
+    page.classList.add('show');
+    await setStep(s1, 3, 'done', 400);
+    addMsg('agent', "Done — staging is live. Tell me what to change, or hit Approve to deploy.");
+    await wait(1400);
+
+    // Scene 4
+    setScene(4, 'Iterative chat editing');
+    await typeText("Make the hero bolder and add testimonials", 38);
+    await wait(300);
+    addMsg('user', "Make the hero bolder and add testimonials");
+    typed.textContent = '';
+    await wait(400);
+
+    const s2 = addSteps(['Reading current page', 'Applying surgical edit']);
+    await setStep(s2, 0, 'active', 600);
+    await setStep(s2, 0, 'done');
+    await setStep(s2, 1, 'active', 700);
+    flash.classList.add('on');
+    setTimeout(() => flash.classList.remove('on'), 700);
+    hero.classList.add('bold');
+    test.classList.add('show');
+    await setStep(s2, 1, 'done', 400);
+    addMsg('agent', "Updated — hero is bolder, testimonials section added below the features.");
+    await wait(1500);
+
+    // Scene 5
+    setScene(5, 'Approve & deploy to production');
+    await moveCursor(approve);
+    approve.classList.add('highlight');
+    await wait(500);
+    envTag.textContent = 'live';
+    envTag.className = 'env-tag live';
+    urlPill.textContent = 'your-domain.com';
+    deploy.classList.add('show');
+    addMsg('sys', '✓ Deployed to production');
+    await wait(2400);
+
+    progress.style.width = '100%';
+    setScene(5, 'Complete');
+    cursor.classList.remove('show');
+    deploy.classList.remove('show');
+    stopTimer();
+    timer.textContent = '0:32 / 0:32';
+    playing = false;
+    playBtn.disabled = false;
+  }
+
+  playBtn.addEventListener('click', play);
+  resetBtn.addEventListener('click', () => { stopTimer(); reset(); });
+
+  // Auto-start after a brief delay
+  setTimeout(play, 800);
+})();
+</script>
+
+</body>
+</html>
